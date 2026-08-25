@@ -1,0 +1,71 @@
+<mujoco model="reaction-wheel pendulum">
+  <compiler angle="radian"/>
+  <option timestep="0.002" integrator="RK4" gravity="0 0 -9.81"/>
+
+  <default>
+    <joint damping="0.002" armature="0.0001"/>
+    <geom friction="0.8 0.1 0.1" density="200"/>
+  </default>
+
+  <visual>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.3 0.3 0.3"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="90" elevation="-15"/>
+  </visual>
+
+  <worldbody>
+    <light pos="0 -2 3" dir="0 1 -1" directional="true"/>
+    <geom name="floor" type="plane" size="3 3 0.1" pos="0 0 -1.25" rgba="0.12 0.14 0.18 1"/>
+    <geom name="rail" type="box" size="0.78 0.055 0.035" pos="0 0 0"
+          rgba="0.22 0.24 0.28 1" contype="0" conaffinity="0"/>
+    <body name="carriage" pos="0 0 0">
+      <joint name="base_slide" type="slide" axis="1 0 0" limited="true"
+             range="-0.6 0.6" damping="20"/>
+      <geom name="carriage_block" type="box" size="0.14 0.09 0.08"
+            rgba="0.45 0.48 0.52 1"/>
+      <!-- Wheel-speed gauge: center is zero, full width is +/- max wheel speed. -->
+      <site name="wheel_speed_gauge_background" type="box"
+            pos="0 -0.13 0.30" size="0.30 0.012 0.022"
+            rgba="0.10 0.11 0.13 0.85"/>
+      <site name="wheel_speed_gauge_fill" type="box"
+            pos="0 -0.145 0.30" size="0.003 0.016 0.027"
+            rgba="0.20 0.80 0.35 1"/>
+      <site name="wheel_speed_gauge_left_limit" type="box"
+            pos="-0.285 -0.15 0.30" size="0.005 0.019 0.035"
+            rgba="0.95 0.20 0.15 1"/>
+      <site name="wheel_speed_gauge_right_limit" type="box"
+            pos="0.285 -0.15 0.30" size="0.005 0.019 0.035"
+            rgba="0.95 0.20 0.15 1"/>
+
+      <body name="pendulum" pos="0 0 0">
+        <joint name="pivot" type="hinge" axis="0 1 0" limited="false"/>
+        <geom name="hub" type="cylinder" size="0.09 0.08" euler="1.5708 0 0"
+              rgba="0.3 0.35 0.4 1"/>
+        <geom name="rod" type="capsule" fromto="0 0 0 0 0 -0.9" size="0.045"
+              rgba="0.15 0.45 0.8 1"/>
+
+        <body name="wheel" pos="0 0 -0.9">
+          <joint name="wheel_joint" type="hinge" axis="0 1 0" limited="false"/>
+          <geom name="reaction_wheel" type="cylinder" size="0.22 0.035"
+                euler="1.5708 0 0" density="200" rgba="0.95 0.4 0.12 1"/>
+          <!-- Massless front-face markers make the wheel's rotation visible without
+               changing its inertia or collision geometry. -->
+          <site name="wheel_rotation_spoke" type="capsule"
+                fromto="0 -0.041 0 0.175 -0.041 0" size="0.014"
+                rgba="1 0.95 0.15 1"/>
+          <site name="wheel_rotation_hub" type="sphere" pos="0 -0.041 0"
+                size="0.027" rgba="0.12 0.12 0.14 1"/>
+        </body>
+
+        <camera name="tracking" mode="trackcom" pos="0 -4 0" xyaxes="1 0 0 0 0 1"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="wheel_motor" joint="wheel_joint" ctrlrange="-2 2" ctrllimited="true"/>
+    <position name="base_position" joint="base_slide" kp="20000"
+              ctrlrange="-0.5 0.5" ctrllimited="true"
+              forcerange="-20000 20000" forcelimited="true"/>
+  </actuator>
+</mujoco>

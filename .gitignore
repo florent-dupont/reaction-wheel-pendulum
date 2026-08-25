@@ -1,0 +1,18 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+runs/
+videos/
+
+# Keep the small portfolio checkpoint under models/, but ignore new checkpoints.
+models/*.zip
+!models/pretrained_sac.zip
+
